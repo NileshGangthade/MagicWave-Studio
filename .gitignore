@@ -81,6 +81,4 @@ pnpm-debug.log*
 !postcss.config.js
 !tailwind.config.js
 
-*.mp4
-*.mov
 .next/
