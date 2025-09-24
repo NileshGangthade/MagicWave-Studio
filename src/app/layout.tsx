@@ -1,9 +1,10 @@
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import type { Metadata } from "next";
 import { Tangerine } from "next/font/google";
-import { Providers } from "./providers";  // 👈 import here
+import { Providers } from "./providers";
 
 const tangerine = Tangerine({
   subsets: ["latin"],
@@ -59,11 +60,13 @@ export default function RootLayout({
           }}
         />
 
-        {/* ✅ Wrap everything in SessionProvider */}
+        {/* ✅ Wrap everything in SessionProvider and ErrorBoundary */}
         <Providers>
-          <Navbar />
-          <main className="relative z-10">{children}</main>
-          <Footer />
+          <ErrorBoundary>
+            <Navbar />
+            <main className="relative z-10">{children}</main>
+            <Footer />
+          </ErrorBoundary>
         </Providers>
       </body>
     </html>
