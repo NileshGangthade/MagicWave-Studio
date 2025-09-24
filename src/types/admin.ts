@@ -15,12 +15,13 @@ export type TemplateDoc = {
   _id: string;
   title: string;
   description?: string;
-  price?: string;
+  price?: number;
   category?: string;
   orientation?: string;
   popular?: boolean;
   thumbnailUrl?: string;
   createdAt: string;
 };
+
 
 export type Tab = "orders" | "templates" | "upload";

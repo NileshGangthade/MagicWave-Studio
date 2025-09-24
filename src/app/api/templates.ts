@@ -4,8 +4,20 @@ import Template from "@/models/Template";
 import { logger } from "@/lib/logger";
 import { apiRateLimit } from "@/lib/rate-limit";
 
+interface Template {
+  _id: string;
+  title: string;
+  description?: string;
+  price: number;
+  category: string;
+  orientation: string;
+  popular: boolean;
+  thumbnailUrl: string;
+  sampleUrls: string[];
+  createdAt: string;
+}
 // Cache templates for 5 minutes
-let templatesCache: any[] | null = null;
+let templatesCache: Template[] | null = null;
 let cacheTimestamp = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
@@ -67,7 +79,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .lean(); // Use lean() for better performance
 
     // Update cache
-    templatesCache = templates;
+    templatesCache = templates as unknown as Template[];
     cacheTimestamp = now;
 
     logger.info("Templates fetched successfully", { 

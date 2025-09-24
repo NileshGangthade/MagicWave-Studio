@@ -8,7 +8,7 @@ interface TemplateData {
   _id: string;
   title: string;
   description?: string;
-  price: string;
+  price: number;
   category: string;
   orientation: string;
   popular: boolean;
@@ -20,11 +20,15 @@ interface TemplateData {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   const startTime = Date.now();
-  
+  let id: string | null = null;
+
   try {
+    // Extract params
+    ({ id } = await context.params);
+
     // Rate limiting
     const rateLimitResult = await apiRateLimit.check(req);
     if (!rateLimitResult.allowed) {
@@ -33,16 +37,14 @@ export async function GET(
         { 
           status: 429,
           headers: {
-            'Retry-After': Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
-            'X-RateLimit-Limit': '100',
-            'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
-            'X-RateLimit-Reset': rateLimitResult.resetTime.toString()
+            "Retry-After": Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+            "X-RateLimit-Limit": "100",
+            "X-RateLimit-Remaining": rateLimitResult.remaining.toString(),
+            "X-RateLimit-Reset": rateLimitResult.resetTime.toString()
           }
         }
       );
     }
-
-    const { id } = params;
 
     if (!id) {
       return NextResponse.json(
@@ -89,14 +91,14 @@ export async function GET(
 
     return NextResponse.json(template, {
       headers: {
-        'Cache-Control': 'public, max-age=300, s-maxage=300', // 5 minutes
-        'X-Cache': 'MISS'
+        "Cache-Control": "public, max-age=300, s-maxage=300", // 5 minutes
+        "X-Cache": "MISS"
       }
     });
   } catch (err) {
     logger.error("Failed to fetch template", { 
       error: err instanceof Error ? err.message : "Unknown error",
-      templateId: params.id,
+      templateId: id,
       processingTime: Date.now() - startTime 
     }, req);
     

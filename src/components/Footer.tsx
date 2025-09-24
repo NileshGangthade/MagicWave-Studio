@@ -11,9 +11,9 @@ import { FaXTwitter } from "react-icons/fa6";
 
 export default function Footer() {
      return (
-          <footer id="contactus" className="relative py-10 pb-5 overflow-hidden">
+          <footer id="contactus" className="relative py-10 pb-5 overflow-hidden z-12">
              
-               <div className="relative z-10 max-w-7xl mx-auto px-4">
+               <div className="relative  max-w-7xl mx-auto px-4">
                     {/* Branding */}
                     <div className="text-center mb-6 brand">
                          <Link

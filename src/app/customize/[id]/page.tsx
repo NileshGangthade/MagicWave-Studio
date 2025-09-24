@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import allTemplates from "@/data/templates";
+// import allTemplates from "@/data/templates";
 import { useState } from "react";
 import Image from "next/image";
 

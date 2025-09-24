@@ -111,20 +111,20 @@ export default function TemplatesPage() {
                try {
                     const controller = new AbortController();
                     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
-                    
+
                     const res = await fetch("/api/templates", {
                          signal: controller.signal,
                          headers: {
                               'Cache-Control': 'max-age=300', // 5 minutes
                          }
                     });
-                    
+
                     clearTimeout(timeoutId);
-                    
+
                     if (!res.ok) {
                          throw new Error(`HTTP error! status: ${res.status}`);
                     }
-                    
+
                     const data = await res.json();
                     setTemplates(data);
                } catch (error) {
@@ -173,10 +173,12 @@ export default function TemplatesPage() {
                          <Input
                               type="text"
                               value={search}
+                              name="searchTemplates"
                               onChange={(e) => setSearch(e.target.value)}
                               placeholder="Search templates..."
-                              className="flex-1 h-full px-8 text-lg text-black placeholder-gray-500 border-none outline-none focus:outline-none focus:ring-0"
+                              className="flex-1 h-full px-8 text-2xl text-black placeholder-gray-500 rounded-full border-none focus:ring-0 focus:outline-none shadow-none"
                          />
+
                          {/* Search Button */}
                          <button className="search-bt flex items-center justify-center w-11 h-11 text-white rounded-full m-2 transition">
                               <Search className="h-5 w-5" />
@@ -255,11 +257,14 @@ export default function TemplatesPage() {
                                                                  src={template.thumbnailUrl}
                                                                  alt={template.title}
                                                                  fill
-                                                                 className="object-contain object-center"
+                                                                 className="object-contain object-center transition-transform duration-300 group-hover:scale-105"
                                                             />
                                                        </div>
-                                                       <div className="absolute inset-0 flex items-center justify-center bg-black/70 opacity-0 group-hover:opacity-100 transition">
-                                                            <span className="show-bt px-6 py-2 rounded-full shadow-lg">Show</span>
+                                                       
+                                                       <div className="absolute inset-0 flex items-center justify-center bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                            <span className="show-bt px-6 py-2 rounded-full shadow-lg text-black font-medium">
+                                                                 View Template
+                                                            </span>
                                                        </div>
                                                        <div className="p-3 bg-white">
                                                             <h3 className="text-md font-semibold">{template.title}</h3>
@@ -275,7 +280,7 @@ export default function TemplatesPage() {
 
                     {/* Load More */}
                     {!loading && visibleCount < filtered.length && (
-                         <div className="load-button flex justify-center mt-25 py-2">
+                         <div className="load-button flex justify-center rounded-full mt-25 py-2">
                               <Button onClick={() => setVisibleCount(visibleCount + 4)}>Load More</Button>
                          </div>
                     )}

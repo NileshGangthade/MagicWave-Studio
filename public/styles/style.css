@@ -131,7 +131,7 @@ global styles
 
 .explore-button {
   position: relative; /* ensure z-index works */
-  z-index: 50;        /* higher than dialog/grid overlay */
+  z-index: 10;        /* higher than dialog/grid overlay */
   margin-top: 3rem;   /* instead of mt-15 if not working */
   text-align: center; /* center on small screens */
   
@@ -157,7 +157,7 @@ global styles
 
 .load-button {
   position: relative; /* ensure z-index works */
-  z-index: 50;        /* higher than dialog/grid overlay */
+  z-index: 10;        /* higher than dialog/grid overlay */
   /* margin-top: 3rem;   instead of mt-15 if not working */
   text-align: center; /* center on small screens */
 }
@@ -228,7 +228,7 @@ header
   -o-transition: all 0.3s ease 0s;
   transition: all 0.3s ease 0s;
   position: relative;
-  /* z-index: 999; */
+  
 }
 
 
@@ -296,7 +296,7 @@ header
   width: 32px;
   height: 40px;
   text-indent: -9999em;
-  z-index: 99;
+  z-index: 12;
   right: 40px;
   display: none;
 }
@@ -593,7 +593,7 @@ Banner Style
 .main-banner .right-image {
   text-align: center;
   position: relative;
-  z-index: 20;
+  z-index: 12;
 }
 
 

@@ -8,10 +8,17 @@ import { memo } from "react";
 interface Template {
   _id: string;
   title: string;
-  price: string | number;
+  description?: string;
+  price: number;
   category: string;
+  orientation: string;
+  popular: boolean;
   thumbnailUrl: string;
+  videoUrl: string;
+  sampleUrls: string[];
+  createdAt: string;
 }
+
 
 const TemplateCard = memo(function TemplateCard({ template }: { template: Template }) {
   return (
@@ -38,10 +45,7 @@ const TemplateCard = memo(function TemplateCard({ template }: { template: Templa
               src={template.thumbnailUrl}
               alt={template.title}
               fill
-              className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-              placeholder="blur"
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+              className="object-contain object-center transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
           </div>

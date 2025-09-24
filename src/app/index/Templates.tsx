@@ -3,10 +3,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import TemplateCard from "../../components/TemplateCard";
-import { TemplateDoc } from "@/types/admin"; // same type used in AdminPage
+
+interface Template {
+  _id: string;
+  title: string;
+  description?: string;
+  price: number;
+  category: string;
+  orientation: string;
+  popular: boolean;
+  thumbnailUrl: string;
+  videoUrl: string;
+  sampleUrls: string[];
+  createdAt: string;
+}
 
 export default function TemplatesShowcase() {
-  const [templates, setTemplates] = useState<TemplateDoc[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

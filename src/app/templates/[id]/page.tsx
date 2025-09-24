@@ -7,12 +7,14 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import Image from "next/image";
+
 
 interface Template {
   _id: string;
   title: string;
   description?: string;
-  price: string | number;
+  price: number;
   category: string;
   orientation: string;
   popular: boolean;
@@ -34,12 +36,12 @@ export default function TemplateDetails() {
       try {
         setLoading(true);
         setError(null);
-        
+
         const res = await fetch(`/api/templates/${id}`);
         if (!res.ok) {
           throw new Error(`Template not found (${res.status})`);
         }
-        
+
         const data = await res.json();
         setTemplate(data);
       } catch (err) {
@@ -91,7 +93,7 @@ export default function TemplateDetails() {
           Marathi <span className="grad-cl">Wedding Invitation</span> Video Template
         </h1>
 
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -121,12 +123,15 @@ export default function TemplateDetails() {
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <img
-                        src={url}
-                        alt={`Sample ${index + 1}`}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
+                      <div className="relative w-full h-64">
+                        <Image
+                          src={url}
+                          alt={`Sample ${index + 1}`}
+                          fill
+                          className="object-cover rounded-lg"
+                        />
+                      </div>
+
                     </motion.div>
                   ))}
                 </div>
@@ -171,16 +176,16 @@ export default function TemplateDetails() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Button 
-                className="search-bt px-8 py-3 text-lg rounded-xl shadow-lg flex-1"
+            <div className="flex flex-col sm:flex-row gap-5 mb-8">
+              <Button
+                className="search-bt px-8 py-3 text-lg rounded-full shadow-lg flex-1"
                 onClick={() => router.push(`/customize/${template._id}`)}
               >
                 Use This Template
               </Button>
-              <Button 
+              <Button
                 variant="outline"
-                className="px-8 py-3 text-lg rounded-xl"
+                className="px-8 py-3 text-lg rounded-full"
                 onClick={() => router.back()}
               >
                 Back to Templates
