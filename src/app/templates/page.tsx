@@ -176,7 +176,7 @@ export default function TemplatesPage() {
                               name="searchTemplates"
                               onChange={(e) => setSearch(e.target.value)}
                               placeholder="Search templates..."
-                              className="flex-1 h-full px-8 text-2xl text-black placeholder-gray-500 rounded-full border-none focus:ring-0 focus:outline-none shadow-none"
+                              className="flex-1 h-full px-8 text-xl text-black placeholder-gray-500 rounded-full border-none focus:ring-0 focus:outline-none shadow-none"
                          />
 
                          {/* Search Button */}
@@ -210,7 +210,7 @@ export default function TemplatesPage() {
                                    animate={{ opacity: 1, y: 0 }}
                                    exit={{ opacity: 0, y: -20 }}
                                    transition={{ duration: 0.3 }}
-                                   className="sm:hidden grid gap-4 w-full max-w-6xl mx-auto mt-4 mb-10"
+                                   className="sm:hidden grid gap-4 w-full max-w-5xl mx-auto mt-4 mb-10"
                               >
                                    <FilterBar filters={categories} active={category} setActive={setCategory} />
                                    <FilterBar filters={orientations} active={orientation} setActive={setOrientation} />

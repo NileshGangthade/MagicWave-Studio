@@ -15,9 +15,16 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
     async jwt({ token }) {
-      const adminEmail = process.env.ADMIN_EMAIL;
-      if (token?.email && adminEmail) {
-        token.isAdmin = token.email === adminEmail;
+      const adminEnv = process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL;
+      const adminEmails = adminEnv
+        ? adminEnv
+            .split(",")
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean)
+        : [];
+
+      if (token?.email) {
+        token.isAdmin = adminEmails.includes(token.email.toLowerCase());
       }
       return token;
     },

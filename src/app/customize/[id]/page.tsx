@@ -2,13 +2,28 @@
 
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-// import allTemplates from "@/data/templates";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+
+type Template = {
+     _id: string;
+     title: string;
+     description?: string;
+     price: number;
+     category: string;
+     orientation: string;
+     popular: boolean;
+     thumbnailUrl: string;
+     videoUrl: string;
+     sampleUrls: string[];
+     createdAt: string;
+};
 
 export default function CustomizePage() {
      const { id } = useParams();
-     const template = allTemplates.find((t) => t.id.toString() === id);
+     const [template, setTemplate] = useState<Template | null>(null);
+     const [loading, setLoading] = useState(true);
+     const [error, setError] = useState<string | null>(null);
 
      const [formData, setFormData] = useState({
           fromSide: "", // मुलाकडून / मुलीकडून
@@ -22,17 +37,42 @@ export default function CustomizePage() {
           muhurat: "",
           venue: "",
           inviter: "",
+          brideImage: null as File | null,
+          groomImage: null as File | null,
      });
 
-     // Contact info for the order (not displayed in UI snippet earlier)
-     const [userEmail, setUserEmail] = useState("");
-     const [userName, setUserName] = useState("");
-     const [submitting, setSubmitting] = useState(false);
      const [message, setMessage] = useState<string | null>(null);
 
-     if (!template) {
-          return <p className="text-center mt-20">Template not found.</p>;
-     }
+
+     useEffect(() => {
+          const fetchTemplate = async () => {
+               try {
+                    setLoading(true);
+                    setError(null);
+                    const res = await fetch(`/api/templates/${id}`);
+                    if (!res.ok) throw new Error("Template not found");
+                    const data = await res.json();
+                    setTemplate(data);
+               } catch (e) {
+                    setError((e as Error).message);
+               } finally {
+                    setLoading(false);
+               }
+          };
+          if (id) fetchTemplate();
+     }, [id]);
+
+     const previewImages = useMemo(() => {
+          if (!template) return [] as string[];
+          const samples = Array.isArray(template.sampleUrls) ? template.sampleUrls : [];
+          // Fallback to thumbnail if no samples
+          return samples.length > 0 ? samples : [template.thumbnailUrl];
+     }, [template]);
+
+     const [currentIndex, setCurrentIndex] = useState(0);
+     const canSlide = previewImages.length > 1;
+     const goPrev = () => setCurrentIndex((i) => (i - 1 + previewImages.length) % previewImages.length);
+     const goNext = () => setCurrentIndex((i) => (i + 1) % previewImages.length);
 
      const handleChange = (
           e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -40,34 +80,53 @@ export default function CustomizePage() {
           setFormData({ ...formData, [e.target.name]: e.target.value });
      };
 
-     const handleSubmit = async (e: React.FormEvent) => {
-          e.preventDefault();
-          setMessage(null);
-          try {
-               setSubmitting(true);
-               const res = await fetch("/api/orders", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                         templateId: template.id,
-                         templateTitle: template.title,
-                         amount: template.price ? Number(template.price) : 0,
-                         currency: "INR",
-                         userEmail,
-                         userName,
-                         details: { ...formData, language: "mr" },
-                    }),
-               });
-               const data = await res.json();
-               if (!res.ok) throw new Error(data?.error || "Order failed");
-               setMessage("आपला ऑर्डर यशस्वीरित्या नोंदवला गेला आहे.");
-               // TODO: redirect to payment or confirmation page if needed
-          } catch {
-               setMessage("ऑर्डर रजिस्टर करण्यात अडचण आली. पुन्हा प्रयत्न करा.");
-          } finally {
-               setSubmitting(false);
+     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'bride' | 'groom') => {
+          const file = e.target.files?.[0];
+          if (file) {
+               setFormData({ ...formData, [`${type}Image`]: file });
           }
      };
+
+     const handleFormSubmit = (e: React.FormEvent) => {
+          e.preventDefault();
+
+          // Validate required fields
+          const requiredFields = [
+               'fromSide', 'groomSurname', 'brideSurname', 'groomName',
+               'groomFather', 'brideName', 'brideFather', 'haldiDate',
+               'muhurat', 'venue', 'inviter'
+          ];
+
+          const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+
+          if (missingFields.length > 0) {
+               setMessage(`Please fill all required fields: ${missingFields.join(', ')}`);
+               return;
+          }
+
+          // Save form data to sessionStorage
+          sessionStorage.setItem('weddingFormData', JSON.stringify(formData));
+
+          // Redirect to OrderFlow page
+          window.location.href = `/order-flow/${id}`;
+     };
+
+
+
+     if (loading) {
+          return (
+               <div className="min-h-screen flex items-center justify-center">
+                    <div className="text-center">
+                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
+                         <p className="text-gray-600">Loading...</p>
+                    </div>
+               </div>
+          );
+     }
+
+     if (error || !template) {
+          return <p className="text-center mt-20">Template not found.</p>;
+     }
 
      return (
           <section className="min-h-screen">
@@ -77,15 +136,53 @@ export default function CustomizePage() {
                     </h1>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                         {/* --- Left: Preview Image --- */}
-                         <div className="flex justify-center items-start">
-                              <Image
-                                   src={""} // 👉 template.preview
-                                   alt="Template Preview"
-                                   width={500}
-                                   height={700}
-                                   className="rounded-2xl shadow-xl max-w-full h-auto"
-                              />
+                         {/* --- Left: Sample Images Slider --- */}
+                         <div className="space-y-4">
+                              <div className="relative rounded-2xl shadow-xl overflow-hidden bg-gray-100">
+                                   <div className="relative w-full aspect-[3/4]">
+                                        <Image
+                                             src={previewImages[currentIndex]}
+                                             alt={`Sample ${currentIndex + 1}`}
+                                             fill
+                                             className="object-contain"
+                                        />
+                                   </div>
+
+                                   {canSlide && (
+                                        <>
+                                             <button
+                                                  type="button"
+                                                  onClick={goPrev}
+                                                  className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full px-3 py-2 shadow"
+                                             >
+                                                  ‹
+                                             </button>
+                                             <button
+                                                  type="button"
+                                                  onClick={goNext}
+                                                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full px-3 py-2 shadow"
+                                             >
+                                                  ›
+                                             </button>
+                                        </>
+                                   )}
+                              </div>
+
+                              {previewImages.length > 1 && (
+                                   <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                                        {previewImages.map((url, idx) => (
+                                             <button
+                                                  key={idx}
+                                                  type="button"
+                                                  onClick={() => setCurrentIndex(idx)}
+                                                  className={`relative aspect-square rounded-lg overflow-hidden border ${currentIndex === idx ? "border-pink-500" : "border-transparent"
+                                                       }`}
+                                             >
+                                                  <Image src={url} alt={`Thumb ${idx + 1}`} fill className="object-cover" />
+                                             </button>
+                                        ))}
+                                   </div>
+                              )}
                          </div>
 
                          {/* --- Right: Form --- */}
@@ -99,7 +196,7 @@ export default function CustomizePage() {
                                    </div>
                               )}
 
-                              <form onSubmit={handleSubmit} className="space-y-4">
+                              <form onSubmit={handleFormSubmit} className="space-y-4">
                                    {/* मुलाकडून / मुलीकडून */}
                                    <div>
                                         <label className="block text-sm font-medium mb-2">
@@ -267,43 +364,49 @@ export default function CustomizePage() {
                                         />
                                    </div>
 
-                                   {/* Contact details */}
+                                   {/* Bride and Groom Images */}
                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                             <label className="block text-sm font-medium mb-1">आपला ईमेल</label>
+                                             <label className="block text-sm font-medium mb-1">मुलीचे फोटो</label>
                                              <input
-                                                  type="email"
-                                                  value={userEmail}
-                                                  onChange={(e) => setUserEmail(e.target.value)}
-                                                  placeholder="उदा. you@example.com"
+                                                  type="file"
+                                                  accept="image/*"
+                                                  onChange={(e) => handleImageChange(e, 'bride')}
                                                   className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                                                  required
                                              />
+                                             {formData.brideImage && (
+                                                  <p className="text-sm text-green-600 mt-1">✓ {formData.brideImage.name}</p>
+                                             )}
                                         </div>
                                         <div>
-                                             <label className="block text-sm font-medium mb-1">आपले नाव</label>
+                                             <label className="block text-sm font-medium mb-1">मुलाचे फोटो</label>
                                              <input
-                                                  type="text"
-                                                  value={userName}
-                                                  onChange={(e) => setUserName(e.target.value)}
-                                                  placeholder="उदा. अमित पाटील"
+                                                  type="file"
+                                                  accept="image/*"
+                                                  onChange={(e) => handleImageChange(e, 'groom')}
                                                   className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
                                              />
+                                             {formData.groomImage && (
+                                                  <p className="text-sm text-green-600 mt-1">✓ {formData.groomImage.name}</p>
+                                             )}
                                         </div>
                                    </div>
 
-                                   {/* Payment Button */}
+
+                                   {/* Form Submit Button */}
                                    <Button
                                         type="submit"
-                                        disabled={submitting}
-                                        className="w-full bg-pink-600 hover:bg-pink-700 text-white py-3 text-lg rounded-xl shadow-lg mt-6"
+                                        className="search-bt w-full  text-white py-3 text-lg rounded-full shadow-lg mt-6"
                                    >
-                                        {submitting ? "Processing..." : "Proceed to Payment"}
+                                        Proceed to Order
                                    </Button>
                               </form>
+
                          </div>
                     </div>
                </div>
+
+
           </section>
      );
 }

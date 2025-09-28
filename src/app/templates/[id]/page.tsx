@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import ErrorBoundary from "@/components/ErrorBoundary";
-import Image from "next/image";
 
 
 interface Template {
@@ -110,33 +108,6 @@ export default function TemplateDetails() {
                 preload="metadata"
               />
             </div>
-
-            {/* Sample Images */}
-            {template.sampleUrls && template.sampleUrls.length > 0 && (
-              <div className="rounded-2xl shadow-xl p-6 bg-white">
-                <h3 className="text-xl font-semibold mb-4">Sample Images</h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {template.sampleUrls.map((url, index) => (
-                    <motion.div
-                      key={index}
-                      className="aspect-square rounded-lg overflow-hidden bg-gray-100"
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="relative w-full h-64">
-                        <Image
-                          src={url}
-                          alt={`Sample ${index + 1}`}
-                          fill
-                          className="object-cover rounded-lg"
-                        />
-                      </div>
-
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* --- Right: Template Info --- */}
