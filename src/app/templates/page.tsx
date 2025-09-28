@@ -234,7 +234,12 @@ export default function TemplatesPage() {
 
                     {/* ✅ Templates Grid */}
                     {loading ? (
-                         <p className="text-center mt-10">Loading templates...</p>
+                         <div className=" flex items-center justify-center">
+                              <div className="text-center">
+                                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto mb-4"></div>
+                                   <p className="text-gray-600">Loading...</p>
+                              </div>
+                         </div>
                     ) : (
                          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                               <AnimatePresence>
@@ -260,7 +265,7 @@ export default function TemplatesPage() {
                                                                  className="object-contain object-center transition-transform duration-300 group-hover:scale-105"
                                                             />
                                                        </div>
-                                                       
+
                                                        <div className="absolute inset-0 flex items-center justify-center bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                                             <span className="show-bt px-6 py-2 rounded-full shadow-lg text-black font-medium">
                                                                  View Template
