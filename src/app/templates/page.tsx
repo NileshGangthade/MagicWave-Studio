@@ -19,7 +19,6 @@ import {
      Clock,
 } from "lucide-react";
 import { MdCurrencyRupee } from "react-icons/md";
-import { Input } from "@/components/ui/input";
 
 // 🔹 Template type
 type Template = {
@@ -170,13 +169,13 @@ export default function TemplatesPage() {
                     {/* 🔍 Search */}
                     <div className="flex items-center w-full max-w-2xl mx-auto rounded-full shadow-md border border-gray-200 bg-white overflow-hidden h-14">
                          {/* Input */}
-                         <Input
+                         <input
                               type="text"
                               value={search}
                               name="searchTemplates"
                               onChange={(e) => setSearch(e.target.value)}
                               placeholder="Search templates..."
-                              className="flex-1 h-full px-8 text-xl text-black placeholder-gray-500 rounded-full border-none focus:ring-0 focus:outline-none shadow-none"
+                              className="flex-1 h-full px-8 text-md text-black placeholder-gray-500 rounded-full border-none shadow-none outline-none focus:outline-none focus:ring-0"
                          />
 
                          {/* Search Button */}
@@ -234,7 +233,7 @@ export default function TemplatesPage() {
 
                     {/* ✅ Templates Grid */}
                     {loading ? (
-                         <div className=" flex items-center justify-center">
+                         <div className="min-h-screen flex items-center justify-center">
                               <div className="text-center">
                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto mb-4"></div>
                                    <p className="text-gray-600">Loading...</p>
