@@ -440,11 +440,25 @@ const OrderFlowPage = memo(() => {
                   Contact Information
                 </h2>
 
-                <form onSubmit={(e) => {
+                <form onSubmit={async (e) => {
                   e.preventDefault();
-                  next();
-                }
-                }>
+                  try {
+                    updateUI('submitting', true);
+                    const res = await fetch('/api/otp/send', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ phone: state.userDetails.phone })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data?.error || 'Failed to send OTP');
+                    updateUI('message', 'OTP sent to your phone.');
+                    next();
+                  } catch (err) {
+                    updateUI('message', (err as Error).message || 'Failed to send OTP');
+                  } finally {
+                    updateUI('submitting', false);
+                  }
+                }}>
 
                   {/* Input Fields */}
                   <div className="space-y-6">
@@ -600,7 +614,25 @@ const OrderFlowPage = memo(() => {
                     ← Back
                   </button>
                   <button
-                    onClick={handleMobileVerification}
+                    onClick={async () => {
+                      try {
+                        updateUI('submitting', true);
+                        // verify OTP first
+                        const verifyRes = await fetch('/api/otp/verify', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ phone: state.userDetails.phone, code: state.userDetails.otp })
+                        });
+                        const verifyData = await verifyRes.json();
+                        if (!verifyRes.ok) throw new Error(verifyData?.error || 'OTP verification failed');
+                        // then proceed to create order
+                        await handleMobileVerification();
+                      } catch (err) {
+                        updateUI('message', (err as Error).message || 'OTP verification failed');
+                      } finally {
+                        updateUI('submitting', false);
+                      }
+                    }}
                     disabled={state.userDetails.otp.length !== 4 || state.ui.submitting}
                     className="px-6 py-2 rounded-full search-bt text-white font-semibold shadow-md hover:shadow-lg transform hover:scale-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >

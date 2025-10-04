@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document, models, model } from "mongoose";
 
 export interface IOrder extends Document {
   userEmail: string;
@@ -63,6 +63,6 @@ if (mongoose.models.Order) {
   }
 }
 
-export default mongoose.model<IOrder>("Order", OrderSchema);
+export default models.Order || mongoose.model<IOrder>("Order", OrderSchema);
 
 
