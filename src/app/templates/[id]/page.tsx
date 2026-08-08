@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import Loader from "@/components/Loader";
+
 
 
 interface Template {
@@ -56,13 +57,11 @@ export default function TemplateDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
+      <div className="my-10">
+         <Loader/>
       </div>
-    );
+      
+    ); 
   }
 
   if (error || !template) {
@@ -102,11 +101,11 @@ export default function TemplateDetails() {
         >
           {/* --- Left: Video Preview --- */}
           <div className="space-y-6">
-            <div className="rounded-2xl shadow-xl overflow-hidden relative w-full bg-gray-100">
+            <div className="rounded-md shadow-xl overflow-hidden relative w-full bg-gray-100">
               <video
                 src={template.videoUrl}
                 controls
-                className="w-full h-auto max-h-[70vh] object-contain"
+                className="w-full h-auto max-h-[86vh] object-contain"
                 poster={template.thumbnailUrl}
                 preload="metadata"
               />
@@ -114,7 +113,7 @@ export default function TemplateDetails() {
           </div>
 
           {/* --- Right: Template Info --- */}
-          <div className="rounded-2xl shadow-xl p-8 bg-white">
+          <div className="rounded-md shadow-xl p-8 bg-white">
             <div className="flex items-center gap-2 mb-4">
               <span className="text-sm grad-cl font-medium uppercase tracking-wide">
                 {template.category}
@@ -144,7 +143,7 @@ export default function TemplateDetails() {
             {/* Price */}
             <div className="flex items-center mb-8 p-4 bg-gray-50 rounded-lg">
               <span className="text-3xl font-bold text-gray-900">
-                ₹{template.price}
+                ₹ {template.price}
               </span>
               <span className="ml-3 text-sm text-gray-500">One-time license</span>
             </div>
@@ -152,7 +151,7 @@ export default function TemplateDetails() {
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-5 mb-8">
               <Button
-                className="search-bt px-8 py-3 text-lg rounded-full shadow-lg flex-1"
+                className="search-bt px-8 py-2  sm:py-1 lg:py-3 text-lg rounded-full shadow-lg flex-1"
                 onClick={() => router.push(`/customize/${template._id}`)}
               >
                 Use This Template
@@ -168,19 +167,7 @@ export default function TemplateDetails() {
 
             {/* Template Details */}
             <div className="space-y-6">
-              <div className="border-t border-gray-200 pt-6">
-                <h3 className="font-semibold text-lg mb-4">Template Details</h3>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-500">Category:</span>
-                    <span className="ml-2 font-medium capitalize">{template.category}</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Orientation:</span>
-                    <span className="ml-2 font-medium capitalize">{template.orientation}</span>
-                  </div>
-                </div>
-              </div>
+              
 
               <div className="border-t border-gray-200 pt-6">
                 <h3 className="font-semibold text-lg mb-4">What&apos;s Included</h3>

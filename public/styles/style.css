@@ -83,14 +83,14 @@ global styles
   justify-content: center; 
   z-index: 1;
   color: white;
-  font-size: 14px;
+  font-size: 16px;
   background-image: url(../images/price-bg.png);
   background-repeat: no-repeat;
   background-size: contain;
   height: 50px;
   width: 75px;
   position: absolute;
-  left: -6px;
+  left: -7.1px;
   top: 1px;
 }
 
@@ -813,6 +813,9 @@ responsive
     color: #878787;
   }
  
+  .Copyright p{
+    font-size: 15px;
+  }
   .main-banner .info-stat {
     margin-bottom: 15px;
   }
@@ -836,6 +839,11 @@ responsive
     margin-bottom: 15px;
   }
   
+  .services  .section-heading p {
+  margin-top: 10px;
+  margin-left: 5%;
+  margin-right: 5%;
+}
   
   .our-portfolio .section-heading,
   .about-us .section-heading,
@@ -874,8 +882,10 @@ responsive
     left: auto;
     width: fit-content;
     text-align: center;
+    font-size: 40px;
     
   }
+ 
   .main-banner .left-content p {
     color: black;
     margin-bottom: 0px;
@@ -898,10 +908,7 @@ responsive
     background: linear-gradient(105deg, rgba(91,104,235,1) 0%, rgba(40,225,253,1) 100%);
   }
 
-  /* footer{
-   margin-top: -170px;
-   padding-top: 531px;
-  } */
+  
 }
 
 @media (max-width : 600px){

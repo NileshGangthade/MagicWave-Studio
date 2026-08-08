@@ -5,10 +5,12 @@ import { useEffect, useState, useMemo, useCallback, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import OtpInput from "react-otp-input";
 import Confetti from "react-confetti";
-import { User, Mail, Phone, Copy, Check, Download, Shield, CreditCard } from "lucide-react";
+import { User, Mail, Phone, Copy, Check, Download, Shield, CreditCard, Smartphone, IndianRupee, Clock, ArrowLeft, Lock, CircleCheck } from "lucide-react";
 import { Input } from "@headlessui/react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useRef } from "react";
+import Loader from "@/components/Loader";
+
 
 
 interface Template {
@@ -41,22 +43,54 @@ interface FormData {
   groomImage: File | null;
 }
 
-const PaymentQRCode = memo(({ amount, copied, setCopied }: { amount: number; copied: boolean; setCopied: (val: boolean) => void }) => {
-  const qrRef = useRef<HTMLDivElement>(null);
-  const upiId = "yourupiid@upi";
-  const payeeName = "Your Name";
-  const note = "Payment for order";
+const PAYMENT_CONFIG = {
+  upiId: "yourupiid@upi",
+  payeeName: "MagicWave Studio",
+  supportPhone: "+91 98765 43210",
+  supportEmail: "support@email.com",
+};
 
-  const upiUrl = useMemo(() =>
-    `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`,
-    [amount]
+const UPI_APPS = ["PhonePe", "Google Pay", "Paytm", "BHIM"];
+
+interface PaymentPanelProps {
+  templateTitle: string;
+  amount: number;
+  copied: boolean;
+  setCopied: (val: boolean) => void;
+  utr: string;
+  setUtr: (val: string) => void;
+  confirmed: boolean;
+  onConfirmPayment: () => void;
+  onPayLater: () => void;
+  onBack: () => void;
+}
+
+const PaymentPanel = memo(({
+  templateTitle,
+  amount,
+  copied,
+  setCopied,
+  utr,
+  setUtr,
+  confirmed,
+  onConfirmPayment,
+  onPayLater,
+  onBack,
+}: PaymentPanelProps) => {
+  const qrRef = useRef<HTMLDivElement>(null);
+  const { upiId, payeeName, supportPhone, supportEmail } = PAYMENT_CONFIG;
+  const note = `Order: ${templateTitle}`;
+
+  const upiUrl = useMemo(
+    () => `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`,
+    [amount, note, payeeName, upiId]
   );
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(upiId);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }, [setCopied]);
+    setTimeout(() => setCopied(false), 2000);
+  }, [setCopied, upiId]);
 
   const handleDownloadQR = useCallback(() => {
     const canvas = qrRef.current?.querySelector("canvas");
@@ -64,72 +98,205 @@ const PaymentQRCode = memo(({ amount, copied, setCopied }: { amount: number; cop
     const url = canvas.toDataURL("image/png");
     const link = document.createElement("a");
     link.href = url;
-    link.download = "upi-payment-qr.png";
+    link.download = "magicwave-upi-qr.png";
     link.click();
   }, []);
 
   return (
-    <div className="flex flex-col items-center space-y-4 relative">
-      {/* Professional QR Card */}
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 w-full max-w-sm">
-        <div className="text-center mb-4">
-          <div className="flex items-center justify-center mb-2">
-            <Shield className="text-green-600 mr-2" size={20} />
-            <span className="text-sm font-semibold text-gray-700">Secure Payment</span>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Lock size={16} className="text-green-600" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-green-700">Secure Checkout</span>
           </div>
-          <p className="text-xs text-gray-500">Scan QR code with any UPI app</p>
+          <h2 className="text-2xl font-bold text-gray-900">Complete Payment</h2>
+          <p className="text-sm text-gray-500 mt-1">Pay securely via UPI and confirm your transaction</p>
         </div>
+        <button
+          onClick={onBack}
+          className="flex items-center gap-1 text-sm text-gray-500 hover:text-pink-600 transition shrink-0 mt-1"
+        >
+          <ArrowLeft size={16} />
+          Back
+        </button>
+      </div>
 
-        <div ref={qrRef} className="flex justify-center mb-4">
-          <div className="p-4 bg-white rounded-xl border-2 border-gray-100">
-            <QRCodeCanvas
-              value={upiUrl}
-              size={180}
-              bgColor="#ffffff"
-              fgColor="#1f2937"
-              level="M"
-            />
-          </div>
-        </div>
-
-        {/* UPI ID Display */}
-        <div className="bg-gray-50 rounded-lg p-3 mb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-gray-500 mb-1">UPI ID</p>
-              <p className="text-sm font-mono text-gray-800 truncate">{upiId}</p>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
+        {/* Left column — order details */}
+        <div className="space-y-5 lg:sticky lg:top-6">
+          <div className="rounded-xl border border-gray-200 bg-gray-50/80 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200 bg-white">
+              <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <CreditCard size={16} className="text-pink-600" />
+                Order Summary
+              </h3>
             </div>
-            <button
-              onClick={handleCopy}
-              className="ml-2 p-2 text-gray-600 hover:text-pink-600 transition-colors"
-            >
-              {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
-            </button>
+            <div className="px-4 py-4 space-y-3">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-gray-900">{templateTitle}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Digital wedding invitation video</p>
+                </div>
+                <p className="text-sm font-semibold text-gray-800 shrink-0">₹{amount}</p>
+              </div>
+              <div className="border-t border-dashed border-gray-200 pt-3 flex items-center justify-between">
+                <span className="text-sm font-semibold text-gray-700">Total Amount</span>
+                <span className="text-2xl font-bold text-pink-700 flex items-center gap-1">
+                  <IndianRupee size={20} />
+                  {amount}
+                </span>
+              </div>
+              <p className="text-xs text-gray-400">All taxes included · One-time payment</p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-dashed border-orange-200 bg-orange-50/50 p-4">
+            <div className="flex items-start gap-3">
+              <Clock size={18} className="text-orange-600 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-800">Can&apos;t pay right now?</p>
+                <p className="text-xs text-gray-500 mt-0.5">Place your order and complete payment later. We&apos;ll reach out to confirm.</p>
+                <button
+                  onClick={onPayLater}
+                  className="mt-3 text-sm font-semibold text-orange-600 hover:text-orange-700 transition"
+                >
+                  Continue without payment →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-4 text-center text-xs text-gray-500">
+            <p className="mb-1 font-medium text-gray-700">Need help with payment?</p>
+            <p className="font-medium text-gray-800">{supportPhone}</p>
+            <p className="font-medium text-pink-600">{supportEmail}</p>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-2">
-          <button
-            onClick={handleCopy}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors text-sm font-medium"
-          >
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? "Copied!" : "Copy UPI"}
-          </button>
-          <button
-            onClick={handleDownloadQR}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
-          >
-            <Download size={16} />
-          </button>
+        {/* Right column — payment & confirmation */}
+        <div className="space-y-5">
+          <div className="rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200 bg-white flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <Smartphone size={16} className="text-pink-600" />
+                Pay with UPI
+              </h3>
+              <div className="flex items-center gap-1 text-xs text-green-700 bg-green-50 px-2 py-1 rounded-full">
+                <Shield size={12} />
+                Encrypted
+              </div>
+            </div>
+
+            <div className="p-4 space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {UPI_APPS.map((app) => (
+                  <span
+                    key={app}
+                    className="text-xs font-medium text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200"
+                  >
+                    {app}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div ref={qrRef} className="p-3 bg-white rounded-2xl border-2 border-gray-100 shadow-sm">
+                  <QRCodeCanvas
+                    value={upiUrl}
+                    size={180}
+                    bgColor="#ffffff"
+                    fgColor="#111827"
+                    level="M"
+                  />
+                </div>
+                <p className="text-xs text-gray-500 mt-3 text-center">Scan this QR with any UPI app on your phone</p>
+              </div>
+
+              <div className="rounded-lg bg-gray-50 border border-gray-200 p-3">
+                <p className="text-xs text-gray-500 mb-1.5">Or pay manually using UPI ID</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-mono font-medium text-gray-900 truncate">{upiId}</p>
+                  <button
+                    onClick={handleCopy}
+                    className="flex items-center gap-1.5 text-xs font-medium text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg transition shrink-0"
+                  >
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={upiUrl}
+                  className="flex items-center justify-center gap-2 w-full bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 font-semibold text-sm shadow-sm transition-colors"
+                >
+                  <Smartphone size={16} />
+                  Open UPI App
+                </a>
+                <button
+                  onClick={handleDownloadQR}
+                  className="flex items-center justify-center gap-2 w-full bg-white text-gray-700 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 font-medium text-sm transition-colors"
+                >
+                  <Download size={16} />
+                  Download QR
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200 bg-white">
+              <h3 className="text-sm font-semibold text-gray-800">Confirm Your Payment</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Enter the UTR / Transaction ID after completing payment</p>
+            </div>
+            <div className="p-4 space-y-3">
+              <div>
+                <label htmlFor="utr" className="block text-xs font-medium text-gray-600 mb-1.5">
+                  Transaction ID (UTR)
+                </label>
+                <input
+                  id="utr"
+                  type="text"
+                  value={utr}
+                  onChange={(e) => setUtr(e.target.value)}
+                  placeholder="e.g. 123456789012"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500/30 focus:border-pink-500 transition"
+                />
+              </div>
+
+              <button
+                onClick={onConfirmPayment}
+                disabled={confirmed}
+                className="w-full search-bt text-white py-3 rounded-xl font-semibold text-sm shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {confirmed ? (
+                  <>
+                    <CircleCheck size={18} />
+                    Payment Confirmed
+                  </>
+                ) : (
+                  "Confirm Payment"
+                )}
+              </button>
+
+              {confirmed && (
+                <p className="text-center text-sm text-green-600 font-medium flex items-center justify-center gap-1.5">
+                  <Check size={16} />
+                  Payment confirmation submitted successfully
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 });
 
-PaymentQRCode.displayName = 'PaymentQRCode';
+PaymentPanel.displayName = "PaymentPanel";
 
 
 
@@ -152,7 +319,6 @@ interface OrderState {
     utr: string;
     confirmed: boolean;
     showUTRConfetti: boolean;
-    showUTR: boolean;
   };
   windowSize: { width: number; height: number };
 }
@@ -176,7 +342,6 @@ const initialState: OrderState = {
     utr: "",
     confirmed: false,
     showUTRConfetti: false,
-    showUTR: false,
   },
   windowSize: { width: 0, height: 0 },
 };
@@ -312,14 +477,34 @@ const OrderFlowPage = memo(() => {
     }));
   };
 
+  const handleConfirmPayment = useCallback(() => {
+    if (state.ui.utr.trim().length < 6) {
+      setState(prev => ({
+        ...prev,
+        ui: { ...prev.ui, message: 'Please enter a valid Transaction ID (UTR).' },
+      }));
+      return;
+    }
+    setState(prev => ({
+      ...prev,
+      ui: { ...prev.ui, message: null, confirmed: true, showUTRConfetti: true },
+    }));
+    setTimeout(() => {
+      setState(prev => ({
+        ...prev,
+        ui: { ...prev.ui, showUTRConfetti: false },
+      }));
+    }, 3000);
+    setTimeout(() => next(), 2000);
+  }, [state.ui.utr, next]);
+
   if (state.loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
+      <div className="mt-10">
+        <Loader />
       </div>
+
+
     );
   }
 
@@ -363,8 +548,13 @@ const OrderFlowPage = memo(() => {
               className={`flex items-center justify-center rounded-full font-bold shadow transition 
           text-white text-xs sm:text-sm md:text-base lg:text-lg`}
               style={{
-                width: state.step >= idx ? "2rem" : "1.5rem",
-                height: state.step >= idx ? "2rem" : "2rem",
+                width: state.step > idx ? "1.5rem"     // completed steps
+                  : state.step === idx ? "2rem" // active step
+                    : "1.5rem",                         // upcoming steps
+                height: state.step > idx ? "2rem"    // completed steps
+                  : state.step === idx ? "2rem" // active step
+                    : "2rem",                            // upcoming steps
+
                 background:
                   state.step >= idx
                     ? "linear-gradient(150deg, #ff0073, rgb(255, 0, 0) 100%)"
@@ -423,7 +613,7 @@ const OrderFlowPage = memo(() => {
 
 
       {/* Step Content */}
-      <div className="w-full max-w-md">
+      <div className={`w-full ${state.step === 2 ? "max-w-4xl" : "max-w-md"}`}>
         <AnimatePresence mode="wait">
 
           {state.step === 0 && (
@@ -451,7 +641,8 @@ const OrderFlowPage = memo(() => {
                     });
                     const data = await res.json();
                     if (!res.ok) throw new Error(data?.error || 'Failed to send OTP');
-                    updateUI('message', 'OTP sent to your phone.');
+                    const devHint = data.devCode ? ` Dev OTP: ${data.devCode}` : '';
+                    updateUI('message', `OTP sent to your phone.${devHint}`);
                     next();
                   } catch (err) {
                     updateUI('message', (err as Error).message || 'Failed to send OTP');
@@ -568,7 +759,7 @@ const OrderFlowPage = memo(() => {
                 </h2>
                 <p className="text-gray-600 mb-6 text-sm">
                   We&apos;ve sent a <span className="font-semibold">4-digit OTP</span> to
-                  <span className="text-pink-600 font-medium"> {state.userDetails.phone}</span>
+                  <span className="text-green-600 font-medium"> {state.userDetails.phone}</span>
                 </p>
 
                 {/* OTP Inputs using react-otp-input */}
@@ -597,6 +788,10 @@ const OrderFlowPage = memo(() => {
                           inputMode="numeric"
                           pattern="[0-9]*"
                           maxLength={1}
+                          onInput={(e: React.FormEvent<HTMLInputElement>) => {
+                            const input = e.currentTarget; // ✅ Type-safe access
+                            input.value = input.value.replace(/[^0-9]/g, ""); // Only digits allowed
+                          }}
                           className="w-12 h-12 text-xl font-semibold text-gray-800 text-center border border-gray-300 rounded-full focus:border-pink-500 focus:ring-2 focus:ring-pink-300 outline-none transition hover:border-pink-400"
                         />
                       </motion.div>
@@ -653,107 +848,31 @@ const OrderFlowPage = memo(() => {
               exit={{ opacity: 0, y: -30 }}
               className="rounded-2xl p-[2px] bg-gradient-to-r from-pink-600 via-red-500 to-yellow-500 shadow-xl"
             >
-              <div className="bg-white rounded-2xl p-6 space-y-6">
-
-                {/* Heading */}
-                <h2 className="text-2xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-red-500 to-yellow-500">
-                  Payment Details
-                </h2>
-
-                {/* Price Box */}
-                <div className="bg-gradient-to-r from-pink-50 to-red-50 p-6 rounded-xl text-center shadow-inner border border-pink-100">
-                  <div className="flex items-center justify-center mb-2">
-                    <CreditCard className="text-pink-600 mr-2" size={20} />
-                    <span className="text-sm font-semibold text-gray-700">Order Summary</span>
-                  </div>
-                  <p className="text-gray-600 mb-2">{state.template.title}</p>
-                  <p className="text-3xl font-bold text-pink-700">₹{state.template.price}</p>
-                  <p className="text-xs text-gray-500 mt-1">All taxes included</p>
-                </div>
-
-                {/* QR Code + Copy & Download */}
-                <PaymentQRCode
+              <div className="bg-white rounded-2xl p-6 sm:p-8">
+                <PaymentPanel
+                  templateTitle={state.template.title}
                   amount={state.template.price}
                   copied={state.ui.copied}
                   setCopied={(val) => updateUI('copied', val)}
+                  utr={state.ui.utr}
+                  setUtr={(val) => updateUI('utr', val)}
+                  confirmed={state.ui.confirmed}
+                  onConfirmPayment={handleConfirmPayment}
+                  onPayLater={next}
+                  onBack={prev}
                 />
 
-                {/* Pay Now & Pay Later */}
-                <div className="space-y-3">
-                  <a
-                    href={`upi://pay?pa=yourupiid@upi&pn=${encodeURIComponent(
-                      "Your Name"
-                    )}&am=${state.template.price}&cu=INR&tn=${encodeURIComponent(
-                      "Payment for order"
-                    )}`}
-                    className="w-full block text-center bg-green-600 text-white py-3 rounded-full hover:bg-green-700 font-semibold shadow-md transition-colors"
-                    onClick={() => updateUI('showUTR', true)}
-                  >
-                    Pay Now
-                  </a>
-                  <button
-                    onClick={next}
-                    className="w-full bg-orange-500 text-white py-3 rounded-full hover:bg-orange-600 font-semibold shadow-md"
-                  >
-                    Pay Later
-                  </button>
-                </div>
-
-                {/* Optional UTR Entry */}
-                {state.ui.showUTR && (
-                  <div className="w-full border-t pt-4 space-y-3">
-                    <p className="text-sm text-gray-600 text-center">
-                      After payment, please enter your Transaction ID (UTR) below:
-                    </p>
-                    <input
-                      type="text"
-                      value={state.ui.utr}
-                      onChange={(e) => updateUI('utr', e.target.value)}
-                      placeholder="Enter UTR / Transaction ID"
-                      className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-colors"
-                    />
-                    <button
-                      onClick={() => {
-                        if (state.ui.utr.trim().length < 6) {
-                          alert("Please enter a valid Transaction ID (UTR).");
-                          return;
-                        }
-                        updateUI('confirmed', true);
-                        updateUI('showUTRConfetti', true);
-                        setTimeout(() => updateUI('showUTRConfetti', false), 3000);
-                        setTimeout(() => next(), 2000);
-                      }}
-                      className="w-full bg-pink-600 text-white py-2 rounded-full hover:bg-pink-700 font-medium shadow transition-colors"
-                    >
-                      I Have Paid
-                    </button>
-
-                    {state.ui.confirmed && (
-                      <p className="text-center text-green-600 font-semibold">
-                        ✅ Payment confirmation submitted!
-                      </p>
-                    )}
-                  </div>
-                )}
                 {state.ui.showUTRConfetti && (
                   <Confetti
                     width={state.windowSize.width}
                     height={state.windowSize.height}
-                    numberOfPieces={100}
+                    numberOfPieces={120}
                     recycle={false}
                     gravity={0.4}
                     friction={0.99}
                     tweenDuration={3000}
                   />
                 )}
-
-
-                {/* Contact Details */}
-                <div className="text-center text-sm text-gray-600 border-t pt-4">
-                  <p>For any issue or enquiry</p>
-                  <p className="font-medium text-pink-700">+91 98765 43210</p>
-                  <p className="font-medium text-pink-700">support@email.com</p>
-                </div>
               </div>
             </motion.div>
           )}

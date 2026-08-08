@@ -12,7 +12,7 @@ export default function Banner() {
                 <div className="left-content show-up header-text">
                   <div className="flex flex-wrap">
                     <div className="w-full">
-                      <h2>Create Stunning Marathi Wedding Invitation Videos</h2>
+                      <h2>Marathi Wedding Invitation Videos Templates </h2>
                       <p>
                         Beautifully designed video templates to make your wedding invites memorable.
                         Easy to customize, quick to share with your loved ones.

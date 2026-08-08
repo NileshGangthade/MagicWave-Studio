@@ -16,8 +16,8 @@ export default function Footer() {
                <div className="relative  max-w-7xl mx-auto px-4">
                     {/* Branding */}
                     <div className="text-center mb-6 brand">
-                         <Link
-                              href="/"
+                         <div
+                             
                               className="flex items-center justify-center gap-2 mb-2"
                          >
                               <h4
@@ -29,7 +29,7 @@ export default function Footer() {
                               >
                                    MagicWave Studio
                               </h4>
-                         </Link>
+                         </div>
                          <p className="text-sm text-black lg:mt-8">
                               Beautifully crafted <br /> Marathi Wedding Invitation Video
                               Templates
@@ -180,8 +180,8 @@ export default function Footer() {
                     </div>
 
                     {/* Copyright */}
-                    <div className="text-center border-t border-black pt-6">
-                         <p className="text-gray-600 text-sm">
+                    <div className="Copyright text-center border-t border-black pt-6">
+                         <p className="text-gray-600 ">
                               &copy; {new Date().getFullYear()} MagicWave Studio. All Rights
                               Reserved.
                          </p>

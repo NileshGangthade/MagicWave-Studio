@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import TemplateCard from "../../components/TemplateCard";
+import Loader from "@/components/Loader";
+
 import {
      Search,
      Filter,
@@ -20,15 +23,19 @@ import {
 } from "lucide-react";
 import { MdCurrencyRupee } from "react-icons/md";
 
+
 // 🔹 Template type
 type Template = {
      _id: string;
      title: string;
-     description: string;
+     description?: string;
      price: number;
      category: string;
      orientation: string;
+     popular: boolean;
      thumbnailUrl: string;
+     videoUrl: string;
+     sampleUrls: string[];
      createdAt: string;
 };
 
@@ -175,11 +182,11 @@ export default function TemplatesPage() {
                               name="searchTemplates"
                               onChange={(e) => setSearch(e.target.value)}
                               placeholder="Search templates..."
-                              className="flex-1 h-full px-8 text-md text-black placeholder-gray-500 rounded-full border-none shadow-none outline-none focus:outline-none focus:ring-0"
+                              className="flex-1 h-full px-4 sm:px-8 text text-black placeholder-gray-500 rounded-full border-none shadow-none outline-none focus:outline-none focus:ring-0"
                          />
 
                          {/* Search Button */}
-                         <button className="search-bt flex items-center justify-center w-11 h-11 text-white rounded-full m-2 transition">
+                         <button className="search-bt flex items-center justify-center flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 text-white rounded-full m-2 transition">
                               <Search className="h-5 w-5" />
                          </button>
                     </div>
@@ -233,54 +240,19 @@ export default function TemplatesPage() {
 
                     {/* ✅ Templates Grid */}
                     {loading ? (
-                         <div className="min-h-screen flex items-center justify-center">
-                              <div className="text-center">
-                                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto mb-4"></div>
-                                   <p className="text-gray-600">Loading...</p>
-                              </div>
-                         </div>
+                         <Loader />
+
                     ) : (
-                         <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                         <div className="grid gap-6 px-1 max-[450px]:grid-cols-1 min-[451px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                               <AnimatePresence>
                                    {visibleTemplates.map((template) => (
-                                        <motion.div
-                                             key={template._id}
-                                             initial={{ opacity: 0, y: 40 }}
-                                             animate={{ opacity: 1, y: 0 }}
-                                             exit={{ opacity: 0 }}
-                                             transition={{ duration: 0.4 }}
-                                        >
-                                             <Link
-                                                  href={`/templates/${template._id}`}
-                                                  className="group relative block overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition"
-                                             >
-                                                  <div className="relative rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition cursor-pointer">
-                                                       <span className="price font-semibold">₹{template.price}</span>
-                                                       <div className="w-full aspect-[3/4] relative bg-gray-100 rounded-lg overflow-hidden">
-                                                            <Image
-                                                                 src={template.thumbnailUrl}
-                                                                 alt={template.title}
-                                                                 fill
-                                                                 className="object-contain object-center transition-transform duration-300 group-hover:scale-105"
-                                                            />
-                                                       </div>
-
-                                                       <div className="absolute inset-0 flex items-center justify-center bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                            <span className="show-bt px-6 py-2 rounded-full shadow-lg text-black font-medium">
-                                                                 View Template
-                                                            </span>
-                                                       </div>
-                                                       <div className="p-3 bg-white">
-                                                            <h3 className="text-md font-semibold">{template.title}</h3>
-                                                            <p className="text-xs text-gray-500">{template.category}</p>
-                                                       </div>
-                                                  </div>
-                                             </Link>
-                                        </motion.div>
+                                        <TemplateCard key={template._id} template={template} />
                                    ))}
                               </AnimatePresence>
                          </div>
                     )}
+
+
 
                     {/* Load More */}
                     {!loading && visibleCount < filtered.length && (

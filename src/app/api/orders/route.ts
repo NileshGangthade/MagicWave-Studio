@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
       currency = "INR",
       userEmail,
       userName,
+      userMobile,
       details,
     } = body || {};
 
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
       currency,
       userEmail,
       userName,
+      userMobile,
       status: "pending",
       details: { ...safeDetails, language: "mr" },
     });

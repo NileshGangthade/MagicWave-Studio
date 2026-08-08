@@ -3,6 +3,7 @@ import mongoose, { Schema, Document, models, model } from "mongoose";
 export interface IOrder extends Document {
   userEmail: string;
   userName?: string;
+  userMobile?: string;
   templateId: string;
   templateTitle?: string;
   amount: number;
@@ -29,6 +30,7 @@ const OrderSchema = new Schema<IOrder>(
   {
     userEmail: { type: String, required: true, index: true },
     userName: { type: String },
+    userMobile: { type: String },
     templateId: { type: String, required: true },
     templateTitle: { type: String },
     amount: { type: Number, required: true, min: 0 },

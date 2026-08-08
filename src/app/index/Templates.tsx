@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import TemplateCard from "../../components/TemplateCard";
+import Loader from "@/components/Loader";
+
 
 interface Template {
   _id: string;
@@ -58,7 +60,9 @@ export default function TemplatesShowcase() {
           video templates. Customize with your details & make it unforgettable.
         </p>
 
-        {loading && <p className="text-gray-500">Loading templates...</p>}
+        {loading &&
+          <Loader />
+          }
         {error && (
           <p className="text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-lg">
             {error}
